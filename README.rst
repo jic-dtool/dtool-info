@@ -25,7 +25,11 @@ Installation
 Example usage
 -------------
 
-Listing datasets in ``~/my_dataset`` directory::
+Listing datasets in the current directory::
+
+    dtool ls
+
+Listing datasets in the ``~/my_datasets`` directory::
 
     dtool ls ~/my_datasets
 
