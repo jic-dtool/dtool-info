@@ -169,9 +169,11 @@ def _list_datasets(base_uri, quiet, verbose):
 @click.command()
 @click.option("-q", "--quiet", is_flag=True)
 @click.option("-v", "--verbose", is_flag=True)
-@click.argument("uri")
+@click.argument("uri", default=".")
 def ls(quiet, verbose, uri):
     """List datasets / items in a dataset.
+
+    If no URI is given, use the current directory.
 
     If the URI is a dataset the items in the dataset will be listed.
     It is not possible to list the items in a proto dataset.

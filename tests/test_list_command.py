@@ -2,6 +2,7 @@
 
 import os
 
+import pytest
 from click.testing import CliRunner
 
 from . import chdir_fixture  # NOQA
@@ -42,6 +43,20 @@ def test_works_with_relative_path(chdir_fixture):  # NOQA
     result = runner.invoke(ls, ["-q", "."])
     assert result.exit_code == 0
     assert result.output.find(lion_ds.name) != -1
+
+
+@pytest.mark.parametrize("options", [[], ["-q"], ["-v"]])
+def test_ls_defaults_to_current_directory(monkeypatch, options):
+    from dtool_info.dataset import ls
+
+    monkeypatch.chdir(SAMPLE_DATASETS_DIR)
+    runner = CliRunner()
+    explicit = runner.invoke(ls, options + ["."])
+    implicit = runner.invoke(ls, options)
+
+    assert explicit.exit_code == implicit.exit_code == 0
+    assert explicit.output
+    assert implicit.output == explicit.output
 
 
 def test_dataset_ls_dataset_content_functional():
