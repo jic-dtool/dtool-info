@@ -10,6 +10,8 @@ This change log uses principles from `keep a changelog <http://keepachangelog.co
 Added
 ^^^^^
 
+- Use ``dtool ls --sort name URI`` to list datasets by name, including in quiet and verbose modes.
+
 
 Changed
 ^^^^^^^

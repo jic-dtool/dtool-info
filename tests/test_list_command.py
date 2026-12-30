@@ -63,3 +63,36 @@ def test_dataset_ls_dataset_content_functional():
     assert result.exit_code == 0
     for lin in expected_lines:
         assert result.output.find(line) != -1
+
+
+def test_sort_by_name_preserves_uri_and_ignores_proto_marker(monkeypatch):
+    import dtoolcore
+    from dtool_info.dataset import ls
+
+    class Broker:
+        @staticmethod
+        def list_dataset_uris(uri, config):
+            return ["uri-z", "uri-a", "uri-b"]
+
+    def metadata(uri, config):
+        return {
+            "name": {"uri-z": "Zulu", "uri-a": "alpha", "uri-b": "Beta"}[uri],
+            "type": "protodataset" if uri == "uri-b" else "dataset",
+            "creator_username": "tester",
+            "uuid": uri,
+        }
+
+    monkeypatch.setattr(dtoolcore, "_is_dataset", lambda *args: False)
+    monkeypatch.setattr(dtoolcore, "_get_storage_broker", lambda *args: Broker)
+    monkeypatch.setattr(dtoolcore, "_admin_metadata_from_uri", metadata)
+    runner = CliRunner()
+    original = runner.invoke(ls, ["-q", "."])
+    assert original.output.splitlines() == ["uri-z", "uri-a", "uri-b"]
+
+    result = runner.invoke(ls, ["--sort", "name", "."])
+    assert result.exit_code == 0, result.output
+    assert result.output.splitlines() == [
+        "alpha", "  uri-a", "*Beta", "  uri-b", "Zulu", "  uri-z"
+    ]
+    quiet = runner.invoke(ls, ["--sort=name", "-q", "."])
+    assert quiet.output.splitlines() == ["uri-a", "uri-b", "uri-z"]

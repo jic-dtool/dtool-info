@@ -129,7 +129,7 @@ def _list_dataset_items(uri, quiet, verbose):
         click.secho(line)
 
 
-def _list_datasets(base_uri, quiet, verbose):
+def _list_datasets(base_uri, quiet, verbose, sort_by=None):
     base_uri = dtoolcore.utils.sanitise_uri(base_uri)
     StorageBroker = dtoolcore._get_storage_broker(base_uri, CONFIG_PATH)
     info = []
@@ -142,6 +142,7 @@ def _list_datasets(base_uri, quiet, verbose):
             name = "*" + name
         i = dict(
             name=name,
+            sort_name=admin_metadata["name"].casefold(),
             uuid=admin_metadata["uuid"],
             creator=admin_metadata["creator_username"],
             uri=uri,
@@ -152,6 +153,9 @@ def _list_datasets(base_uri, quiet, verbose):
 
     if len(info) == 0:
         sys.exit(0)
+
+    if sort_by == "name":
+        info.sort(key=itemgetter("sort_name", "uri"))
 
     for i in info:
         if quiet:
@@ -169,8 +173,10 @@ def _list_datasets(base_uri, quiet, verbose):
 @click.command()
 @click.option("-q", "--quiet", is_flag=True)
 @click.option("-v", "--verbose", is_flag=True)
+@click.option("--sort", "sort_by", type=click.Choice(["name", "none"]),
+              help="Sort datasets by name or keep storage order.")
 @click.argument("uri")
-def ls(quiet, verbose, uri):
+def ls(quiet, verbose, sort_by, uri):
     """List datasets / items in a dataset.
 
     If the URI is a dataset the items in the dataset will be listed.
@@ -182,7 +188,7 @@ def ls(quiet, verbose, uri):
     if dtoolcore._is_dataset(uri, CONFIG_PATH):
         _list_dataset_items(uri, quiet, verbose)
     else:
-        _list_datasets(uri, quiet, verbose)
+        _list_datasets(uri, quiet, verbose, sort_by)
 
 
 @click.command()
